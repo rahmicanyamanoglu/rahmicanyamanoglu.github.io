@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Dot map behind the Places section (images/places.svg).
+"""Dot map behind the small locator maps on the News page (images/europe.svg).
 
 Draws Europe as a field of dots, in the hand of the entrance sculpture,
 and prints where each city falls on it. The page uses the file as a CSS
 mask, so the dots take their colour from the palette and follow dark mode.
 
-Usage:  python3 tools/places_map.py path/to/land-50m.json
+Usage:  python3 tools/europe_map.py path/to/land-50m.json
 The input is Natural Earth land (public domain) as packaged in the npm
 module world-atlas 2.0.2. No other requirements. Output is deterministic.
 
-To add a city: put it in CITIES, run, and copy the printed data-x and
-data-y onto a new .place block in index.html. Nothing else needs to change.
+To put a new city on a post: add it to CITIES, run, and copy the printed
+style onto the post's .post-place. Cities outside the frame will not work.
 """
 import json
 import math
@@ -18,7 +18,7 @@ import random
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / 'images' / 'places.svg'
+OUT = Path(__file__).resolve().parent.parent / 'images' / 'europe.svg'
 
 LON0, LAT0 = 10, 50                          # Lambert azimuthal equal-area centre
 X0, X1, Y0, Y1 = -1950, 1900, -1680, 880     # frame, km from the centre
@@ -118,8 +118,8 @@ def main():
     print(f'{len(dots)} dots, viewBox {W} x {H}, {OUT.stat().st_size} bytes')
     for name, at in CITIES.items():
         x, y = project(*at)
-        print(f'{name:10} data-x="{(x - X0) * scale / W * 100:.1f}" '
-              f'data-y="{(Y1 - y) * scale / H * 100:.1f}"')
+        print(f'{name:10} style="--x: {(x - X0) * scale / W * 100:.1f}; '
+              f'--y: {(Y1 - y) * scale / H * 100:.1f}"')
 
 
 if __name__ == '__main__':

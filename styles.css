@@ -391,204 +391,166 @@ h3.subsection:first-of-type { margin-top: 0; }
 
 /* ============================================================
    News
+   Posts live in news.html. news.js adds the tag filter there, and puts
+   the latest three on the homepage.
    ============================================================ */
 
-.news-list { list-style: none; }
-
-.news-list li {
-    display: grid;
-    grid-template-columns: 122px 1fr;
-    gap: 24px;
-    padding: 13px 0;
-    border-top: 1px solid var(--hairline);
-    font-size: .97rem;
-    line-height: 1.62;
-    color: var(--ink-soft);
+.news-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 40px;
 }
 
-.news-list li:first-child { border-top: none; padding-top: 0; }
-.news-list li:last-child { padding-bottom: 0; }
+.tag {
+    display: inline-block;
+    font: inherit;
+    font-size: .76rem;
+    line-height: 1.5;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 2px 11px;
+}
 
-.news-date {
+button.tag {
+    cursor: pointer;
+    transition: color .2s var(--ease), border-color .2s var(--ease);
+}
+
+button.tag:hover { color: var(--accent); border-color: var(--accent-light); }
+
+button.tag[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(var(--tint-accent), .07);
+}
+
+.news-filter .tag { font-size: .82rem; padding: 4px 14px; }
+
+.post {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 26px;
+    padding: 30px 0;
+    border-top: 1px solid var(--hairline);
+    scroll-margin-top: 16px;
+}
+
+.post[hidden] { display: none; }
+
+.post-date {
     font-size: .85rem;
-    line-height: 1.85;
+    line-height: 1.9;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
 }
 
-.news-list a {
+.post-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.38rem;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 8px;
+}
+
+.post-body p {
+    font-size: .97rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin-bottom: 12px;
+}
+
+.post-body p a,
+.news-latest a,
+.news-all {
     color: var(--accent);
     text-decoration: none;
     border-bottom: 1px solid rgba(var(--tint-accent), .26);
     transition: border-color .2s var(--ease);
 }
 
-.news-list a:hover { border-bottom-color: var(--accent); }
+.post-body p a:hover,
+.news-latest a:hover,
+.news-all:hover { border-bottom-color: var(--accent); }
 
-/* ============================================================
-   Places — a dot map in the sculpture's hand
-   The list is the content; places.js adds .on and builds the map from
-   it. The land is a mask, so it is inked from the palette in both themes.
-   ============================================================ */
+.post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 
-.places { margin-top: 26px; }
+/* a map or any other image, at the full width of the text */
+.post-figure { margin: 18px 0 4px; }
 
-.place { margin-bottom: 24px; }
-
-.place h3 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.5rem;
-    font-weight: 500;
-    line-height: 1.2;
-    margin-bottom: 10px;
+.post-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
 }
 
-.place h3 span {
-    font-family: 'DM Sans', sans-serif;
-    font-size: .64rem;
-    font-weight: 500;
-    letter-spacing: .15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-left: 6px;
-}
-
-.place ul { list-style: none; }
-
-.place li {
-    font-size: .92rem;
+.post-figure figcaption {
+    font-size: .82rem;
     line-height: 1.55;
-    color: var(--ink-soft);
-    margin-bottom: 12px;
+    color: var(--muted);
+    margin-top: 9px;
 }
 
-.place li b { display: block; font-weight: 500; color: var(--ink); }
-.place li i { display: block; font-style: normal; font-size: .83rem; color: var(--muted); }
-
-.places.on {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 224px;
-    gap: 34px;
-}
-
-.places.on .place { display: none; margin: 0; }
-.places.on .place.current { display: block; animation: heroFade .4s var(--ease); }
-
-.places-map {
+/* where it happened: a window on the dot map, centred on --x, --y (percent
+   of images/europe.svg, printed by tools/europe_map.py) */
+.post-place {
+    float: right;
     position: relative;
+    width: 168px;
+    margin: 4px 0 12px 26px;
+}
+
+.post-place::before {
+    content: '';
+    display: block;
     aspect-ratio: 1000 / 665;
-    cursor: pointer;
+    background: rgba(var(--sculpt-3), .62);
+    -webkit-mask: url(images/europe.svg) no-repeat;
+    mask: url(images/europe.svg) no-repeat;
+    -webkit-mask-size: 300% 300%;
+    mask-size: 300% 300%;
+    -webkit-mask-position: calc((var(--x) * 3 - 50) / 2 * 1%) calc((var(--y) * 3 - 50) / 2 * 1%);
+    mask-position: calc((var(--x) * 3 - 50) / 2 * 1%) calc((var(--y) * 3 - 50) / 2 * 1%);
 }
 
-.places-land {
-    position: absolute;
-    inset: 0;
-    background: rgba(var(--sculpt-3), .5);
-    -webkit-mask: url(images/places.svg) 0 0 / 100% 100% no-repeat;
-    mask: url(images/places.svg) 0 0 / 100% 100% no-repeat;
-}
-
-.places-pin {
-    position: absolute;
-    width: 24px;
-    height: 24px;
-    margin: -12px 0 0 -12px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    font: inherit;
-}
-
-/* solid for study and work, open for talks only */
-.places-pin::before {
+.post-place::after {
     content: '';
     position: absolute;
-    inset: 7px;
+    left: 50%;
+    top: calc(168px * .665 / 2);
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
     border-radius: 50%;
-    background: var(--paper);
-    border: 2px solid var(--accent);
-    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
-}
-
-.places-pin.base::before { background: var(--accent); }
-.places-pin:hover::before { transform: scale(1.25); }
-
-.places-pin[aria-pressed="true"] { z-index: 2; }
-.places-pin[aria-pressed="true"]::before {
-    transform: scale(1.35);
+    background: var(--accent);
     box-shadow: 0 0 0 4px rgba(var(--tint-accent), .2);
 }
 
-.places-pin span {
-    position: absolute;
-    top: 50%;
-    left: 21px;
-    transform: translateY(-50%);
+.post-place figcaption {
+    margin-top: 7px;
+    text-align: center;
     font-size: .74rem;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--ink);
-    padding: 2px 3px;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--paper) 78%, transparent);
-}
-
-/* Toronto is off the map to the west, and says so */
-.places-pin[data-off] span::before { content: '\2190\00a0'; }
-
-.places-pin[data-label="l"] span { left: auto; right: 21px; }
-.places-pin[data-label="b"] span { top: 27px; left: 50%; transform: translateX(-50%); }
-.places-pin[aria-pressed="true"] span { color: var(--accent); font-weight: 500; }
-
-.places-side { display: flex; flex-direction: column; min-height: 100%; }
-.places-side .places-list { flex: 1; }
-
-.places-step {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 14px;
-    font-size: .8rem;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.places-step button {
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--raised);
-    color: var(--accent);
-    font: inherit;
-    line-height: 1;
-    cursor: pointer;
-    transition: border-color .2s var(--ease);
-}
-
-.places-step button:hover { border-color: var(--accent-light); }
-
-.places-key {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
-    margin-top: 12px;
-    font-size: .8rem;
     color: var(--muted);
 }
 
-.places-key span::before {
-    content: '';
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-right: 7px;
-    border: 2px solid var(--accent);
-    border-radius: 50%;
+/* the homepage list */
+.news-latest { list-style: none; margin-bottom: 22px; }
+
+.news-latest li {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 26px;
+    padding: 9px 0;
+    font-size: 1rem;
 }
 
-.places-key .base::before { background: var(--accent); }
+.news-all { font-size: .92rem; }
 
 /* ============================================================
    Publications
@@ -1184,14 +1146,10 @@ footer::before {
 
     .timeline-city-label { display: none; }
 
-    .news-list li { grid-template-columns: 1fr; gap: 0; }
-    .news-date { font-size: .8rem; font-weight: 600; color: var(--accent); letter-spacing: .04em; }
-
-    /* only the chosen city is named; the pins sit too close for all */
-    .places.on { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-    .places-pin:not([aria-pressed="true"]) span { display: none; }
-    .places-pin::before { inset: 8px; }
-    .places-side { min-height: 236px; }
+    .post, .news-latest li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .post-date { font-size: .8rem; font-weight: 600; color: var(--accent); letter-spacing: .04em; }
+    .post-place { width: 122px; margin-left: 18px; }
+    .post-place::after { top: calc(122px * .665 / 2); }
 
     .sculpt-cap {
         right: 18px;
@@ -1261,9 +1219,7 @@ footer::before {
     .container { max-width: none; padding: 0; }
     section { padding: 18px 0; border-bottom: none; }
     .reveal { opacity: 1 !important; translate: none !important; }
-    .places-map, .places-key, .places-step { display: none; }
-    .places.on { display: block; }
-    .places.on .place { display: block; margin-bottom: 12pt; }
+    .news-filter { display: none; }
     a { color: inherit; text-decoration: none; }
 }
 
