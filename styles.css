@@ -497,6 +497,40 @@ button.tag[aria-pressed="true"] {
     margin-top: 9px;
 }
 
+/* names over side-by-side maps, and a colour key: both kept as text, so
+   they stay readable when the image shrinks */
+.post-panels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    text-align: center;
+    font-size: .85rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.post-key {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 18px;
+    margin-top: 12px;
+    font-size: .8rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+
+.post-key li::before {
+    content: '';
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 7px;
+    vertical-align: -1px;
+    border: 1px solid var(--muted);
+    background: var(--c);
+}
+
 /* where it happened: a window on the dot map, centred on --x, --y (percent
    of images/europe.svg, printed by tools/europe_map.py) */
 .post-place {
