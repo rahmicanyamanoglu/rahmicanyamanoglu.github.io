@@ -390,6 +390,207 @@ h3.subsection:first-of-type { margin-top: 0; }
 }
 
 /* ============================================================
+   News
+   ============================================================ */
+
+.news-list { list-style: none; }
+
+.news-list li {
+    display: grid;
+    grid-template-columns: 122px 1fr;
+    gap: 24px;
+    padding: 13px 0;
+    border-top: 1px solid var(--hairline);
+    font-size: .97rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+}
+
+.news-list li:first-child { border-top: none; padding-top: 0; }
+.news-list li:last-child { padding-bottom: 0; }
+
+.news-date {
+    font-size: .85rem;
+    line-height: 1.85;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.news-list a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(var(--tint-accent), .26);
+    transition: border-color .2s var(--ease);
+}
+
+.news-list a:hover { border-bottom-color: var(--accent); }
+
+/* ============================================================
+   Places — a dot map in the sculpture's hand
+   The list is the content; places.js adds .on and builds the map from
+   it. The land is a mask, so it is inked from the palette in both themes.
+   ============================================================ */
+
+.places { margin-top: 26px; }
+
+.place { margin-bottom: 24px; }
+
+.place h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 10px;
+}
+
+.place h3 span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: .64rem;
+    font-weight: 500;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-left: 6px;
+}
+
+.place ul { list-style: none; }
+
+.place li {
+    font-size: .92rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+}
+
+.place li b { display: block; font-weight: 500; color: var(--ink); }
+.place li i { display: block; font-style: normal; font-size: .83rem; color: var(--muted); }
+
+.places.on {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 224px;
+    gap: 34px;
+}
+
+.places.on .place { display: none; margin: 0; }
+.places.on .place.current { display: block; animation: heroFade .4s var(--ease); }
+
+.places-map {
+    position: relative;
+    aspect-ratio: 1000 / 665;
+    cursor: pointer;
+}
+
+.places-land {
+    position: absolute;
+    inset: 0;
+    background: rgba(var(--sculpt-3), .5);
+    -webkit-mask: url(images/places.svg) 0 0 / 100% 100% no-repeat;
+    mask: url(images/places.svg) 0 0 / 100% 100% no-repeat;
+}
+
+.places-pin {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+}
+
+/* solid for study and work, open for talks only */
+.places-pin::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--accent);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+
+.places-pin.base::before { background: var(--accent); }
+.places-pin:hover::before { transform: scale(1.25); }
+
+.places-pin[aria-pressed="true"] { z-index: 2; }
+.places-pin[aria-pressed="true"]::before {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 4px rgba(var(--tint-accent), .2);
+}
+
+.places-pin span {
+    position: absolute;
+    top: 50%;
+    left: 21px;
+    transform: translateY(-50%);
+    font-size: .74rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--ink);
+    padding: 2px 3px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+/* Toronto is off the map to the west, and says so */
+.places-pin[data-off] span::before { content: '\2190\00a0'; }
+
+.places-pin[data-label="l"] span { left: auto; right: 21px; }
+.places-pin[data-label="b"] span { top: 27px; left: 50%; transform: translateX(-50%); }
+.places-pin[aria-pressed="true"] span { color: var(--accent); font-weight: 500; }
+
+.places-side { display: flex; flex-direction: column; min-height: 100%; }
+.places-side .places-list { flex: 1; }
+
+.places-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    font-size: .8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.places-step button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--raised);
+    color: var(--accent);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .2s var(--ease);
+}
+
+.places-step button:hover { border-color: var(--accent-light); }
+
+.places-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 12px;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+.places-key span::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+}
+
+.places-key .base::before { background: var(--accent); }
+
+/* ============================================================
    Publications
    ============================================================ */
 
@@ -983,6 +1184,15 @@ footer::before {
 
     .timeline-city-label { display: none; }
 
+    .news-list li { grid-template-columns: 1fr; gap: 0; }
+    .news-date { font-size: .8rem; font-weight: 600; color: var(--accent); letter-spacing: .04em; }
+
+    /* only the chosen city is named; the pins sit too close for all */
+    .places.on { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .places-pin:not([aria-pressed="true"]) span { display: none; }
+    .places-pin::before { inset: 8px; }
+    .places-side { min-height: 236px; }
+
     .sculpt-cap {
         right: 18px;
         bottom: 14px;
@@ -1051,6 +1261,9 @@ footer::before {
     .container { max-width: none; padding: 0; }
     section { padding: 18px 0; border-bottom: none; }
     .reveal { opacity: 1 !important; translate: none !important; }
+    .places-map, .places-key, .places-step { display: none; }
+    .places.on { display: block; }
+    .places.on .place { display: block; margin-bottom: 12pt; }
     a { color: inherit; text-decoration: none; }
 }
 

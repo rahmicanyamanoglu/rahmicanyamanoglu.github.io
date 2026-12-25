@@ -11,7 +11,7 @@
         var targets = document.querySelectorAll(
             'section > h2, h3.subsection, .publication, .conference-item, ' +
             '.timeline-item, .contact-item, .essay-card, .about-text, ' +
-            '.research-interests, .intro-text'
+            '.research-interests, .intro-text, .news-list, .places'
         );
         if (!targets.length) return;
 
