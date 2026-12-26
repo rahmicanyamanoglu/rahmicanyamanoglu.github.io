@@ -316,7 +316,8 @@
         if (mode === 'fall' && now - stepStart > 1500) {
             mode = 'fly'; flyT0 = now;
             cap.firstChild.textContent = CITY[shape][2];
-            cap.lastChild.textContent = CITY[shape][3];
+            // a second visit carries its own year in the loop
+            cap.lastChild.textContent = data.seq[seqPos][2] || CITY[shape][3];
             cap.classList.remove('off');
         }
         if (mode === 'fly') {
@@ -471,7 +472,7 @@
             .catch(function () {});
     }
 
-    fetch('images/sculpt.json?v=11')
+    fetch('images/sculpt.json?v=12')
         .then(function (r) { return r.json(); })
         .then(function (d) {
             data = d;

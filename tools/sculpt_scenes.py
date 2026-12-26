@@ -12,7 +12,8 @@ sculpt.json = {
   "w": 1500, "h": 620,        design frame; sculpt.js scales it into the hero
   "k": 5200,                  particles, shared by every scene
   "shapes": [scene, ...],
-  "seq": [[shape_index, hold_ms], ...]   loop order and dwell
+  "seq": [[shape_index, hold_ms, year?], ...]   loop order and dwell;
+                              year: shown in flight on a return visit
 }
 scene = {
   "n": "CN Tower",            caption, first line
@@ -305,7 +306,7 @@ def main():
         at = next(j for j, st in enumerate(data['seq']) if st[0] == prev) + 1
         data['seq'].insert(at, [idx, hold])
     DATA.write_text(json.dumps(data, separators=(',', ':')), encoding='utf-8')
-    print('scenes:', ' -> '.join(data['shapes'][s]['n'] for s, _ in data['seq']))
+    print('scenes:', ' -> '.join(data['shapes'][st[0]]['n'] for st in data['seq']))
 
 
 if __name__ == '__main__':
