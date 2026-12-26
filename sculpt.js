@@ -6,7 +6,10 @@
    cyclists, Collemaggio with a frisbee arcing over the lawn, the Porte
    de Darwin with its skaters.
 
-   No library. Each particle spring-follows its target; morphs happen by
+   Between buildings the points become a globe and travel to the next city,
+   in the order the places were lived in.
+
+   No library. Each particle spring-follows its target; shapes change by
    retargeting particles one by one over a staggered window, so the swarm
    streams between shapes instead of jumping. A light trigonometric wander
    keeps the cloud breathing while it holds.
@@ -77,6 +80,115 @@
 
     var sizeScale = 1;
 
+    /* ------------------------------------------------------ the journey
+       Between two buildings the dust falls into a globe, flies to the next
+       city along the great circle, and rises there as the next building.
+
+       modes — hold: a building stands · fall: particles peel off onto the
+       globe over the city just left · fly: the camera follows the route ·
+       rise: particles peel off the globe into the new building.
+
+       Each particle has a role on the globe: 0 land · 1 the route · 2 the
+       cities · 3 the rim, which keeps the sphere readable over open water.
+       CITY is keyed by scene index in sculpt.json: lon, lat, name, year.
+       A new scene needs a line here. Land comes from images/globe.json,
+       built by tools/globe_points.py. */
+    var CITY = {0:[28.98,41.01,'Istanbul','2014'], 6:[-79.38,43.65,'Toronto','2019'],
+                1:[13.19,55.70,'Lund','2021'], 2:[12.69,56.05,'Helsingborg',''],
+                3:[5.12,52.09,'Utrecht','2022'], 4:[13.40,42.35,"L'Aquila",'2023'],
+                5:[-0.58,44.84,'Bordeaux','2026']};
+    var TILT = 0.80, DIST = 3.4, D2R = Math.PI / 180;
+    var GLOBE = null;                               // land points, [lon, lat]
+    var gv, role, grp, onG, vis, sceneTop = 0, sceneBot = 1e9;
+    var mode = 'hold', from = 0, flyT0 = 0, flyD = 1, hopA = 0, yaw = 0;
+    var cA, cB;                                     // unit vectors of the hop
+
+    function vec(lon, lat) {
+        lon *= D2R; lat *= D2R;
+        return [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
+    }
+    function slerp(a, b, u, w) {
+        if (w < 1e-4) return a;
+        var p = Math.sin((1 - u) * w) / Math.sin(w), q = Math.sin(u * w) / Math.sin(w);
+        return [a[0]*p + b[0]*q, a[1]*p + b[1]*q, a[2]*p + b[2]*q];
+    }
+    function ease(u) { return u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2; }
+
+    function setupGlobe() {
+        gv = new Float32Array(K * 3); role = new Uint8Array(K); grp = new Float32Array(K);
+        onG = new Uint8Array(K); vis = new Float32Array(K).fill(1);
+        var ids = Object.keys(CITY), r = 0, m = 0;
+        for (var i = 0; i < K; i++) {
+            if (hue[i] === 1 && r < 300) { role[i] = 1; grp[i] = r++ / 299; }
+            else if (hue[i] === 2 && m < 190) { role[i] = 3; grp[i] = (4 + 172 * (m++) / 189) * D2R; }
+            else if (hue[i] === 3 && Math.random() < .22) role[i] = 2;
+        }
+    }
+
+    /* the dust that is not needed elsewhere draws the land this hop crosses:
+       mostly Europe for a hop within it, both shores for the ocean */
+    function dealLand() {
+        var ids = Object.keys(CITY), n = [0, 0, 0], c2 = 0;
+        var ocean = hopA > .6;
+        for (var i = 0; i < K; i++) {
+            var v;
+            if (role[i] === 1 || role[i] === 3) continue;
+            if (role[i] === 2) {
+                var c = CITY[ids[c2++ % 7]], a = Math.random() * 6.28, q = Math.sqrt(Math.random()) * .4;
+                v = vec(c[0] + Math.cos(a) * q * 1.4, c[1] + Math.sin(a) * q);
+            } else {
+                var h = ((i * 40503) >>> 3) % 100;
+                var P = ocean ? (h < 48 ? 0 : h < 82 ? 2 : 1) : (h < 78 ? 0 : 1);
+                var L = GLOBE[P][n[P]++ % GLOBE[P].length];
+                v = vec(L[0], L[1]);
+            }
+            gv[i*3] = v[0]; gv[i*3+1] = v[1]; gv[i*3+2] = v[2];
+        }
+    }
+
+    /* camera: over the traveller, looking north across the curve */
+    var M = {};
+    function camera(u) {
+        var c = slerp(cA, cB, ease(u), hopA);
+        var lon = Math.atan2(c[0], c[2]) + yaw, lat = Math.asin(c[1]);
+        M.sl = Math.sin(lon); M.cl = Math.cos(lon); M.sp = Math.sin(lat); M.cp = Math.cos(lat);
+        var sceneH = data.h * sy, base = Math.min(W * .62, sceneH * 1.9);
+        var wide = Math.min(base, .40 * Math.min(W, sceneH * 2.6) / Math.max(.2, hopA));
+        M.R = base + (wide - base) * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, ease(u)))), .8);
+        M.cx = W / 2; M.cy = oy + sceneH * .60;
+        M.st = Math.sin(TILT); M.ct = Math.cos(TILT);
+        M.k0 = M.st * M.R * DIST / (DIST - M.ct);
+    }
+    var out = [0, 0, 0];
+    function project(x, y, z) {
+        var x1 = x * M.cl - z * M.sl, z1 = x * M.sl + z * M.cl;
+        var y1 = y * M.cp - z1 * M.sp, z2 = y * M.sp + z1 * M.cp;
+        var yy = y1 * M.ct + z2 * M.st, zz = z2 * M.ct - y1 * M.st;
+        var s = M.R * DIST / (DIST - zz);
+        out[0] = M.cx + x1 * s; out[1] = M.cy - (yy * s - M.k0);
+        // the far side is hidden; the rim thins out, and so does anything
+        // that would climb into the name above
+        var v = Math.min(1, Math.max(0, (zz - .27) / .22));
+        v *= Math.min(1, Math.max(0, (out[1] - sceneTop) / (H * .05)));
+        // and around the caption
+        if (out[0] > W * .7) v *= Math.min(1, Math.max(0, (sceneBot - out[1]) / (H * .04)));
+        out[2] = v;
+    }
+    function globeTarget(i, u) {
+        if (role[i] === 1) {
+            var h = Math.min(grp[i], ease(u)), p = slerp(cA, cB, h, hopA);
+            var lift = 1 + Math.sin(Math.PI * h) * Math.min(.16, hopA * .22);
+            project(p[0] * lift, p[1] * lift, p[2] * lift);
+            out[2] = Math.max(out[2], .01) * (grp[i] <= ease(u) + .02 || i % 9 === 0 ? 1 : 0);
+        } else if (role[i] === 3) {
+            // the rim of the sphere, so it stays a globe over open water
+            var rr = Math.sqrt(1 - 1 / (DIST * DIST)), zz = 1 / DIST, s = M.R * DIST / (DIST - zz);
+            out[0] = M.cx + Math.cos(grp[i]) * rr * s;
+            out[1] = M.cy - (Math.sin(grp[i]) * rr * s - M.k0);
+            out[2] = .55 * Math.min(1, Math.max(0, (out[1] - sceneTop) / (H * .05)));
+        } else project(gv[i*3], gv[i*3+1], gv[i*3+2]);
+    }
+
     function fit() {
         // measure with CSS back in charge, so a rotation can shrink the hero
         var header = host.closest('header');
@@ -114,6 +226,7 @@
         sx = sy = s;
         ox = (W - data.w * s) / 2;
         oy = H - data.h * s - botSafe;
+        sceneTop = topSafe; sceneBot = H - botSafe;
         sizeScale = Math.max(0.7, Math.min(2.2, s * 1.15));
     }
 
@@ -154,6 +267,7 @@
             wobB[i] = 0.4 + Math.random() * 0.8;
             switchAt[i] = 0;
         }
+        setupGlobe();
         cap.classList.remove('off');
         phaseStart = stepStart = performance.now();
         tintFrom = tintTo = tintOf(shape);
@@ -169,15 +283,25 @@
         requestAnimationFrame(tick);
     }
 
-    function scheduleMorph(now) {
-        seqPos = (seqPos + 1) % data.seq.length;
-        shape = data.seq[seqPos][0];
-        for (var i = 0; i < K; i++) {
-            switchAt[i] = now + ((i * 2654435761) >>> 8) % SPREAD;
-        }
+    function peel(now, span) {
+        for (var i = 0; i < K; i++) switchAt[i] = now + ((i * 2654435761) >>> 8) % span;
         morphing = true;
         stepStart = now;
         cap.classList.add('off');
+    }
+
+    function scheduleMorph(now) {
+        from = shape;
+        seqPos = (seqPos + 1) % data.seq.length;
+        shape = data.seq[seqPos][0];
+        var a = CITY[from], b = CITY[shape];
+        cA = vec(a[0], a[1]); cB = vec(b[0], b[1]);
+        hopA = Math.acos(Math.min(1, cA[0]*cB[0] + cA[1]*cB[1] + cA[2]*cB[2]));
+        // a neighbouring town is a walk, not a flight: morph straight across
+        mode = GLOBE && hopA > .03 ? 'fall' : 'rise';
+        if (mode === 'fall') dealLand();
+        flyD = 1700 + 1500 * hopA;
+        peel(now, mode === 'fall' ? 800 : SPREAD);
         tintFrom = tintTo || tintFrom;
         tintTo = tintOf(shape);
         tintT0 = now;
@@ -187,7 +311,23 @@
         if (!running) { requestAnimationFrame(tick); return; }
         var t = now / 1000;
 
-        if (!morphing && now - phaseStart > data.seq[seqPos][1]) scheduleMorph(now);
+        if (mode === 'hold' && now - phaseStart > Math.min(5200, data.seq[seqPos][1])) scheduleMorph(now);
+        var u = 0;
+        if (mode === 'fall' && now - stepStart > 1500) {
+            mode = 'fly'; flyT0 = now;
+            cap.firstChild.textContent = CITY[shape][2];
+            cap.lastChild.textContent = CITY[shape][3];
+            cap.classList.remove('off');
+        }
+        if (mode === 'fly') {
+            u = Math.min(1, (now - flyT0) / flyD);
+            if (now - flyT0 > flyD + 450) { mode = 'rise'; peel(now, 900); }
+        } else if (mode === 'rise') u = 1;
+        if (mode !== 'hold' && cA) {
+            var want = mouseX > 0 ? (mouseX / W - .5) * .16 : 0;
+            yaw += (want - yaw) * .05;
+            camera(u);
+        }
 
         var done = true;
         /* actors: each group carries its own motion, computed once per frame.
@@ -195,7 +335,7 @@
                    and back · 3 ride there and back · 4 the frisbee's arc.
            2 and 3 fold their path into a triangle wave: reaching the end,
            they turn and come back — no wrap, so nobody ever sprints. */
-        var acts = data.shapes[shape].a || [];
+        var acts = (mode === 'fall' || mode === 'fly') ? [] : data.shapes[shape].a || [];
         var aox = [], aoy = [];
         for (var ai = 0; ai < acts.length; ai++) {
             var A = acts[ai], kind = A[2], sp = A[3], ph = A[4], rg = A[5];
@@ -222,12 +362,25 @@
         }
         for (var i = 0; i < K; i++) {
             if (morphing && switchAt[i] && now >= switchAt[i]) {
-                var tt = targetOf(i, shape);
-                tx[i] = tt[0]; ty[i] = tt[1];
+                if (mode === 'fall') onG[i] = 1;
+                else {
+                    var tt = targetOf(i, shape);
+                    tx[i] = tt[0]; ty[i] = tt[1];
+                    onG[i] = 0;
+                }
                 switchAt[i] = 0;
             }
             if (switchAt[i]) done = false;
 
+            if (onG[i]) {
+                globeTarget(i, u);
+                var kk = mode === 'fly' ? .26 : kspr[i] * 1.5;
+                px[i] += (out[0] - px[i]) * kk;
+                py[i] += (out[1] - py[i]) * kk;
+                vis[i] += (out[2] * (role[i] === 0 ? .8 : 1.15) - vis[i]) * .14;
+                continue;
+            }
+            vis[i] += (1 - vis[i]) * .1;
             var gx = tx[i], gy = ty[i];
             for (var aj = 0; aj < acts.length; aj++) {
                 if (i >= acts[aj][0] && i < acts[aj][1]) {
@@ -262,8 +415,10 @@
             py[i] += (gy - py[i]) * kspr[i];
         }
 
+        if (morphing && done && mode !== 'rise') morphing = false;
         if (morphing && done) {
             morphing = false;
+            mode = 'hold';
             phaseStart = now;
             setCaption(shape);
             cap.classList.remove('off');
@@ -299,12 +454,21 @@
             ctx.beginPath();
             for (var i = c; i < K; i += 1) {
                 if (hue[i] !== c) continue;
-                var s = size[i] * sizeScale;
+                if (vis[i] < .05) continue;
+                var s = size[i] * sizeScale * vis[i];
                 ctx.moveTo(px[i] + s, py[i]);
                 ctx.arc(px[i], py[i], s, 0, 6.2832);
             }
             ctx.fill();
         }
+    }
+
+    // the land is a refinement: if it fails, buildings morph straight across
+    if (!reduced) {
+        fetch('images/globe.json?v=1')
+            .then(function (r) { return r.json(); })
+            .then(function (d) { GLOBE = d; })
+            .catch(function () {});
     }
 
     fetch('images/sculpt.json?v=11')
@@ -333,6 +497,10 @@
                 var r = canvas.getBoundingClientRect();
                 mouseX = (e.clientX - r.left) * (W / r.width);
                 mouseY = (e.clientY - r.top) * (H / r.height);
+            });
+            host.style.cursor = 'pointer';   // a click sets off early
+            host.addEventListener('click', function () {
+                if (mode === 'hold') scheduleMorph(performance.now());
             });
             host.addEventListener('pointerleave', function () {
                 mouseX = mouseY = -1e4;
