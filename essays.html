@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=35">
+    <link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -65,8 +65,19 @@
                     and <a href="https://www.k24kitap.org/yazarlar/r-can-yamanoglu" target="_blank" rel="noopener">K24</a>.
                 </p>
 
+                <!-- Each card is an essay. essays.js turns the cards into booklets:
+                     data-cover is the title on the cover, the svg its artwork
+                     (100 x 148, keep the lowest 18 clear for the imprint) and
+                     --cover, --cover-ink its colours. A new essay needs only a
+                     new card. Without JavaScript the cards show as they are. -->
                 <div class="essay-grid">
-                    <article class="essay-card">
+                    <article class="essay-card" data-cover="Bergman, film, mekân" style="--cover: #20303a; --cover-ink: #f2ead9">
+                        <svg class="essay-cover" viewBox="0 0 100 148" aria-hidden="true">
+                            <circle cx="68" cy="76" r="17" fill="#e8d9b8"/>
+                            <path d="M0 102H100V148H0Z" fill="#16232b"/>
+                            <path d="M52 108H86M58 114H80M62 120H75" stroke="#e8d9b8" stroke-width="1.6"/>
+                            <path d="M12 102L16 80L12 70L20 60L31 64L30 76L27 84L33 102Z" fill="#0c1519"/>
+                        </svg>
                         <div class="essay-image">
                             <a href="https://www.k24kitap.org/bergman-film-mekan-bir-ada-yazisi-5469" target="_blank" rel="noopener">
                                 <picture>
@@ -94,7 +105,11 @@
                         </div>
                     </article>
 
-                    <article class="essay-card">
+                    <article class="essay-card" data-cover="Eşyalar Kütüphanesi" style="--cover: #c9862c; --cover-ink: #2a1a0c">
+                        <svg class="essay-cover" viewBox="0 0 100 148" aria-hidden="true">
+                            <g fill="#2a1a0c"><rect x="12" y="64" width="22" height="22"/><circle cx="50" cy="75" r="11"/><path d="M66 86L77 64L88 86Z"/><path d="M12 114V92H34A22 22 0 0 1 12 114Z"/><rect x="39" y="92" width="8" height="22"/><rect x="51" y="92" width="10" height="22"/><path d="M66 92H88L77 114Z"/></g>
+                            <path d="M10 89H90M10 117H90" stroke="#2a1a0c" stroke-width="1.6"/>
+                        </svg>
                         <div class="essay-image">
                             <a href="https://manifold.press/esyalar-kutuphanesi-uzerine-elestirel-dusunceler" target="_blank" rel="noopener">
                                  <picture>
@@ -122,7 +137,11 @@
                         </div>
                     </article>
 
-                    <article class="essay-card">
+                    <article class="essay-card" data-cover="Amatör Kahve Dükkânı Okumaları" style="--cover: #efe6d6; --cover-ink: #4a2814">
+                        <svg class="essay-cover" viewBox="0 0 100 148" aria-hidden="true">
+                            <g fill="none" stroke="#7a4522"><circle cx="58" cy="91" r="29" stroke-width="4.5" stroke-dasharray="140 9 28 6"/><circle cx="60" cy="93" r="25" stroke-width="1" opacity=".6"/><circle cx="28" cy="110" r="14" stroke-width="2" opacity=".45" stroke-dasharray="58 12"/></g>
+                            <circle cx="89" cy="64" r="2.2" fill="#7a4522"/><circle cx="93" cy="71" r="1.2" fill="#7a4522"/>
+                        </svg>
                         <div class="essay-image">
                             <a href="https://manifold.press/amator-kahve-dukkani-okumalari" target="_blank" rel="noopener">
                                  <picture>
@@ -150,7 +169,15 @@
                         </div>
                     </article>
 
-                    <article class="essay-card">
+                    <article class="essay-card" data-cover="Amatör Halk Konseri Okumaları" style="--cover: #7b2032; --cover-ink: #f6e3c8">
+                        <svg class="essay-cover" viewBox="0 0 100 148" aria-hidden="true">
+                            <path d="M50 66L-14 126H114Z" fill="#a8364a"/>
+                            <path d="M50 66L22 126H78Z" fill="#e3a857"/>
+                            <path d="M0 126H100V148H0Z" fill="#23090f"/>
+                            <ellipse cx="50" cy="104" rx="33" ry="6.5" fill="#23090f"/>
+                            <path d="M32 104L35 86Q42 79 50 85Q58 79 65 86L68 104Z" fill="#23090f"/>
+                            <path d="M33 98H67" stroke="#a8364a" stroke-width="3"/>
+                        </svg>
                         <div class="essay-image">
                             <a href="https://manifold.press/amator-halk-konseri-okumalari" target="_blank" rel="noopener">
                                  <picture>
@@ -178,7 +205,13 @@
                         </div>
                     </article>
 
-                    <article class="essay-card">
+                    <article class="essay-card" data-cover="Amatör Küme Okumaları" style="--cover: #3f6b43; --cover-ink: #f4f0df">
+                        <svg class="essay-cover" viewBox="0 0 100 148" aria-hidden="true">
+                            <g fill="none" stroke="#f4f0df" stroke-width="1.8"><path d="M12 54H88V128H12Z"/><path d="M12 91H88"/><circle cx="50" cy="91" r="12"/><path d="M33 54V66H67V54M33 128V116H67V128"/></g>
+                            <path d="M-4 82C20 64 30 104 52 85S84 71 106 96" fill="none" stroke="#d8402f" stroke-width="3.4"/>
+                            <path d="M-4 113C18 97 40 126 60 108S90 100 106 109" fill="none" stroke="#f4f0df" stroke-width="3"/>
+                            <circle cx="66" cy="77" r="4.2" fill="#fff"/>
+                        </svg>
                         <div class="essay-image">
                             <a href="https://manifold.press/korfezspor-fethiyespor-karnavali" target="_blank" rel="noopener">
                                  <picture>
@@ -214,6 +247,7 @@
             <p>© <span class="year">2026</span> R. Can Yamanoğlu</p>
         </footer>
     </div>
+    <script src="essays.js?v=1" defer></script>
     <script src="site.js?v=34" defer></script>
 </body>
 </html>
