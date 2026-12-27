@@ -1169,7 +1169,9 @@ footer::before {
     *, *::before, *::after {
         animation-duration: .001s !important;
         animation-delay: 0s !important;
-        transition-duration: .001s !important;
+        /* 0, not a token .001s: any duration at all turns every style change
+           into a transition, and scripts then measure the old layout */
+        transition-duration: 0s !important;
     }
 
     .reveal { opacity: 1; translate: none; }

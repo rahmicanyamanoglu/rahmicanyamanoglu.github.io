@@ -483,7 +483,17 @@
             // measure only after the header has taken its hero height
             requestAnimationFrame(begin);
 
-            if (reduced) return;
+            if (reduced) {
+                window.addEventListener('resize', function () {
+                    fit();
+                    for (var i = 0; i < K; i++) {
+                        var at = targetOf(i, shape);
+                        px[i] = at[0]; py[i] = at[1];
+                    }
+                    draw(0);
+                });
+                return;
+            }
             window.addEventListener('resize', function () {
                 var oldW = W, oldH = H;
                 fit();
