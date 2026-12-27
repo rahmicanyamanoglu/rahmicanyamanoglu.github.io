@@ -117,36 +117,11 @@
         );
     }
 
-    /* ------------------------------------------------ copy a citation */
-    function initCopy() {
-        if (!navigator.clipboard || !navigator.clipboard.writeText) return;
-        Array.prototype.forEach.call(document.querySelectorAll('.pub-bibtex'), function (pre) {
-            var b = document.createElement('button');
-            var label = 'Copy BibTeX', timer;
-            b.type = 'button';
-            b.className = 'pub-copy';
-            b.textContent = label;
-            b.setAttribute('aria-live', 'polite');
-            b.addEventListener('click', function () {
-                navigator.clipboard.writeText(pre.textContent).then(function () {
-                    b.textContent = 'Copied';
-                }, function () {
-                    b.textContent = 'Could not copy, please select the text';
-                }).then(function () {
-                    clearTimeout(timer);
-                    timer = setTimeout(function () { b.textContent = label; }, 2200);
-                });
-            });
-            pre.parentNode.insertBefore(b, pre.nextSibling);
-        });
-    }
-
     function boot() {
         initReveal();
         initTilt();
         initParallax();
         initYear();
-        initCopy();
     }
 
     if (document.readyState === 'loading') {
